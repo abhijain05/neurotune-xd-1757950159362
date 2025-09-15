@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WebDynpro xmlns="http://www.sap.com/wd/webdynpro">
+  <View name="ProductFeedbackView">
+    <Title>Product/Service Feedback</Title>
+    <FormContainer id="formContainer">
+      <FormElement id="productIDElement">
+        <Label text="Product ID" tooltip="Enter the Product ID"/>
+        <InputField id="productID" value="{/productID}" required="true" maxLength="18"/>
+      </FormElement>
+      <FormElement id="productNameElement">
+        <Label text="Product Name" tooltip="Product Name"/>
+        <TextView id="productName" text="{/productName}"/>
+      </FormElement>
+      <FormElement id="feedbackTypeElement">
+        <Label text="Feedback Type" tooltip="Select Feedback Type"/>
+        <DropDownByKey id="feedbackType" key="{/feedbackType}" required="true">
+          <DropDownByIndexItem key="Product Quality" text="Product Quality"/>
+          <DropDownByIndexItem key="Service Experience" text="Service Experience"/>
+          <DropDownByIndexItem key="Documentation" text="Documentation"/>
+          <DropDownByIndexItem key="Other" text="Other"/>
+        </DropDownByKey>
+      </FormElement>
+      <FormElement id="overallRatingElement">
+        <Label text="Overall Rating" tooltip="Rate your experience"/>
+        <!--  WebDynpro doesn't have a direct equivalent to RatingIndicator.  Using a dropdown as a workaround -->
+        <DropDownByIndex id="overallRating" key="{/overallRating}" required="true">
+          <DropDownByIndexItem key="1" text="1 Star"/>
+          <DropDownByIndexItem key="2" text="2 Stars"/>
+          <DropDownByIndexItem key="3" text="3 Stars"/>
+          <DropDownByIndexItem key="4" text="4 Stars"/>
+          <DropDownByIndexItem key="5" text="5 Stars"/>
+        </DropDownByIndex>
+      </FormElement>
+      <FormElement id="commentsElement">
+        <Label text="Comments" tooltip="Share your thoughts"/>
+        <InputField id="comments" value="{/comments}" maxLength="500" multiline="true"/>
+      </FormElement>
+      <FormElement id="submitterNameElement">
+        <Label text="Submitter Name" tooltip="Your Name"/>
+        <InputField id="submitterName" value="{/submitterName}" maxLength="50"/>
+      </FormElement>
+      <FormElement id="submitterEmailElement">
+        <Label text="Submitter Email" tooltip="Your Email"/>
+        <InputField id="submitterEmail" value="{/submitterEmail}" maxLength="100" required="true"/>
+      </FormElement>
+      <FormElement id="submissionDateElement">
+        <Label text="Submission Date" tooltip="Submission Date"/>
+        <TextView id="submissionDate" text="{/submissionDate}"/>
+      </FormElement>
+    </FormContainer>
+    <Button id="submitButton" text="Submit" enabled="{/submitButtonEnabled}"/>
+    <Button id="cancelButton" text="Cancel"/>
+    <MessageArea id="messageArea"/>
+  </View>
+  <Controller name="ProductFeedbackViewController">
+    <method name="onInit">
+      <![CDATA[
+        // Initialize data context and default values.  This would involve binding to a context node.
+        wdContext.nodeProductFeedback.bindView(view);
+        wdContext.nodeProductFeedback.create();
+        wdContext.currentProductFeedback.setSubmitterName( //Get Current User Name);
+        wdContext.currentProductFeedback.setSubmissionDate( new Date());
+      ]]>
+    </method>
+    <method name="onProductIDChange">
+      <![CDATA[
+        //Fetch Product Name based on Product ID using OData service.  Error handling omitted for brevity.
+        var productID = wdContext.currentProductFeedback.getProductID();
+        // OData call to retrieve product name
+        // ... update wdContext.currentProductFeedback.setProductName(...)
+      ]]>
+    </method>
+    <method name="onSubmit">
+      <![CDATA[
+        // Validate data, show busy indicator, submit data via OData service. Error handling omitted for brevity.
+        // ... OData POST call ...
+        // ...Success message using messageArea or a popup...
+      ]]>
+    </method>
+    <method name="onCancel">
+      <![CDATA[
+        // Clear form and navigate back
+        wdContext.nodeProductFeedback.clear();
+        // ... Navigation logic ...
+      ]]>
+    </method>
+    <method name="onBeforeRender">
+      <![CDATA[
+          //Enable/Disable Submit button based on validation
+          var isValid = wdContext.currentProductFeedback.getProductID() !== null &&
+                        wdContext.currentProductFeedback.getFeedbackType() !== null &&
+                        wdContext.currentProductFeedback.getOverallRating() !== null &&
+                        wdContext.currentProductFeedback.getSubmitterEmail() !== null;
+          wdContext.currentProductFeedback.setSubmitButtonEnabled(isValid);
+      ]]>
+    </method>
+
+  </Controller>
+</WebDynpro>
